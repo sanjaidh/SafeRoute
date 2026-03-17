@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-dark-bg text-white font-sans antialiased;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  /* Glassmorphism Classes */
+  .glass-panel {
+    @apply bg-dark-surface/70 backdrop-blur-md border border-dark-border rounded-xl shadow-lg;
+  }
+  
+  .glass-card {
+    @apply bg-dark-card/60 backdrop-blur-sm border border-dark-border/50 rounded-lg hover:border-dark-border transition-all duration-300;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-dark-bg;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-dark-border rounded-full hover:bg-gray-600;
+  }
+
+  /* Neon text effects */
+  .text-neon-green {
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  }
+  
+  .text-neon-red {
+    text-shadow: 0 0 10px rgba(255, 51, 102, 0.5);
+  }
+
+  /* Button Styles */
+  .btn-primary {
+    @apply bg-neon-green/10 text-neon-green border border-neon-green/50 hover:bg-neon-green hover:text-dark-bg hover:shadow-[0_0_15px_rgba(0,255,136,0.6)] px-4 py-2 rounded-lg font-medium transition-all duration-300;
+  }
+
+  .btn-danger {
+    @apply bg-neon-red/10 text-neon-red border border-neon-red/50 hover:bg-neon-red hover:text-white hover:shadow-[0_0_15px_rgba(255,51,102,0.6)] px-4 py-2 rounded-lg font-medium transition-all duration-300;
+  }
+}
+
+/* Leaflet map overrides */
+.leaflet-container {
+  background: #0a0a0f !important;
+  font-family: inherit !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #14141d !important;
+  color: #fff !important;
+  border-color: #2a2a3c !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #1c1c28 !important;
+}
+
+/* Map tiles dark mode filter */
+.dark-map-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
