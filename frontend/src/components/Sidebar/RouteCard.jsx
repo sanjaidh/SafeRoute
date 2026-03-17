@@ -77,8 +77,11 @@ const RouteCard = ({ type, route, isActive, onClick }) => {
       <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-dark-border">
         <div className="flex flex-col">
           <span className="text-[10px] text-gray-500 uppercase tracking-wider">Safety Score</span>
-          <span className={`text-sm font-bold ${route.avgSafetyScore > 0.7 ? 'text-neon-green' : route.avgSafetyScore > 0.4 ? 'text-neon-yellow' : 'text-neon-red'}`}>
-            {(route.avgSafetyScore * 100).toFixed(0)} / 100
+          <span className={`text-sm font-bold ${
+            (route.safetyScore || route.avgSafetyScore * 100 || 0) > 70 ? 'text-neon-green' : 
+            (route.safetyScore || route.avgSafetyScore * 100 || 0) > 40 ? 'text-neon-yellow' : 'text-neon-red'
+          }`}>
+            {(route.safetyScore ? route.safetyScore : (route.avgSafetyScore ? (route.avgSafetyScore * 100).toFixed(0) : 0))} / 100
           </span>
         </div>
         
@@ -86,8 +89,12 @@ const RouteCard = ({ type, route, isActive, onClick }) => {
           <span className="text-[10px] text-gray-500 uppercase tracking-wider">Avg Lighting</span>
           <div className="w-full h-1.5 bg-dark-bg rounded-full mt-1 overflow-hidden">
             <div 
-              className={`h-full rounded-full ${route.edgeDetails[0]?.lighting > 0.6 ? 'bg-neon-green' : 'bg-neon-yellow'}`}
-              style={{ width: `${(route.edgeDetails.reduce((acc, curr) => acc + curr.lighting, 0) / route.edgeDetails.length) * 100}%` }}
+              className={`h-full rounded-full ${route.edgeDetails?.[0]?.lighting > 0.6 ? 'bg-neon-green' : 'bg-neon-yellow'}`}
+              style={{ width: `${
+                route.edgeDetails && route.edgeDetails.length > 0
+                  ? (route.edgeDetails.reduce((acc, curr) => acc + curr.lighting, 0) / route.edgeDetails.length) * 100
+                  : Math.max(40, (route.safetyScore || 50)) // Fallback visual if no edge details
+              }%` }}
             />
           </div>
         </div>

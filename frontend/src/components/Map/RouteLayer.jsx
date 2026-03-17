@@ -16,7 +16,9 @@ const RouteLayer = ({ routes, activeType }) => {
     });
 
     const route = routes[activeType];
-    const latlngs = route.coordinates.map(c => [c.lat, c.lng]);
+    const latlngs = route?.coordinates?.map(c => [c.lat, c.lng]) || [];
+    
+    if (latlngs.length === 0) return;
 
     // Outer glow
     const glowLine = L.polyline(latlngs, {

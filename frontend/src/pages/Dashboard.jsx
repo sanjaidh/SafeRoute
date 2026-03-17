@@ -56,7 +56,9 @@ const Dashboard = () => {
     const fetchReports = async () => {
       try {
         const res = await api.get('/report');
-        setReports(res.data);
+        if (Array.isArray(res.data)) {
+          setReports(res.data);
+        }
       } catch (err) {
         console.error('Error fetching reports:', err);
       }
@@ -69,9 +71,11 @@ const Dashboard = () => {
     if (selecting === 'start') {
       setStartPoint(latlng);
       setSelecting(null);
+      setRoutes(null);
     } else if (selecting === 'end') {
       setEndPoint(latlng);
       setSelecting(null);
+      setRoutes(null);
     } else if (selecting === 'report') {
       setReportLocation(latlng);
       setIsReportModalOpen(true);
@@ -83,6 +87,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchRoutes = async () => {
       if (startPoint && endPoint) {
+        setRoutes(null);
         setIsComputing(true);
         try {
           const res = await api.post('/route', {
@@ -90,9 +95,14 @@ const Dashboard = () => {
             end: endPoint,
             userType
           });
-          setRoutes(res.data.routes);
-          // Default to safest route
-          if (res.data.routes.safest) setActiveRouteType('safest');
+          
+          if (res.data && res.data.routes) {
+            setRoutes(res.data.routes);
+            // Default to safest route
+            if (res.data.routes.safest) setActiveRouteType('safest');
+          } else {
+            toast.error("Invalid route data received from server");
+          }
         } catch (err) {
           console.error("Failed to compute route:", err);
           toast.error(err.response?.data?.message || 'Error computing route');
@@ -144,7 +154,11 @@ const Dashboard = () => {
           startPoint={startPoint} 
           endPoint={endPoint} 
           onMapClick={handleMapClick}
-          activeRouteInfo={activeRouteInfo ? { center: activeRouteInfo.coordinates[Math.floor(activeRouteInfo.coordinates.length / 2)] } : (mapCenter ? { center: mapCenter } : null)}
+          activeRouteInfo={
+            activeRouteInfo?.coordinates?.length > 0 
+              ? { center: activeRouteInfo.coordinates[Math.floor(activeRouteInfo.coordinates.length / 2)] } 
+              : (mapCenter ? { center: mapCenter } : null)
+          }
         >
           {showHeatmap && <HeatmapLayer data={crowdData} visible={showHeatmap} />}
           {routes && <RouteLayer routes={routes} activeType={activeRouteType} />}

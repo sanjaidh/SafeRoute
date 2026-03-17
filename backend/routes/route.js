@@ -46,7 +46,7 @@ router.post('/', async (req, res) => {
     const osrmRoute = data.routes[0];
     
     // Convert OSRM GeoJSON [lng, lat] format to our [lat, lng] format
-    const coordinates = osrmRoute.geometry.coordinates.map(coord => ({
+    const coordinates = (osrmRoute?.geometry?.coordinates || []).map(coord => ({
       lat: coord[1],
       lng: coord[0]
     }));
